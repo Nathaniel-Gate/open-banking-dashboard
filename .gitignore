@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Secrets — never commit credentials
+.env
+.env.*
+!.env.example
+
+# Runtime data (transaction ledger, balances)
+data/*
+!data/.gitkeep
+
+# OS noise
+.DS_Store

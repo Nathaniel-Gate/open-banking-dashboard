@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Open Banking Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3"  y="11" width="4" height="10" rx="1.5" />
+          <rect x="10" y="6"  width="4" height="15" rx="1.5" />
+          <rect x="17" y="3"  width="4" height="18" rx="1.5" />
+        </svg>
+        <div>
+          <h1>Open Banking Dashboard</h1>
+          <p class="tagline">Self-hosted personal finance &mdash; Monzo &middot; Starling &middot; demo</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="mode-badge" class="badge" hidden></span>
+        <span id="last-sync" class="sync-note"></span>
+        <button id="sync-btn" class="btn" type="button">Sync now</button>
+      </div>
+    </header>
+
+    <section class="cards" id="cards" aria-label="Balance summary">
+      <article class="card">
+        <p class="card-label">Total balance</p>
+        <p class="card-value" id="total-balance">&ndash;</p>
+        <p class="card-sub" id="account-list"></p>
+      </article>
+      <article class="card">
+        <p class="card-label">In this month</p>
+        <p class="card-value delta-in" id="month-in">&ndash;</p>
+        <p class="card-sub">Excluding transfers</p>
+      </article>
+      <article class="card">
+        <p class="card-label">Out this month</p>
+        <p class="card-value" id="month-out">&ndash;</p>
+        <p class="card-sub">Excluding transfers</p>
+      </article>
+    </section>
+
+    <section class="charts">
+      <article class="panel">
+        <h2>Spending by category <span class="panel-sub">last 30 days</span></h2>
+        <div class="donut-wrap">
+          <div id="donut"></div>
+          <ul id="donut-legend" class="legend"></ul>
+        </div>
+      </article>
+      <article class="panel">
+        <h2>Money in / out <span class="panel-sub">last 6 months</span></h2>
+        <div id="bars"></div>
+        <ul id="bars-legend" class="legend legend-row"></ul>
+      </article>
+    </section>
+
+    <section class="panel table-panel">
+      <div class="table-head">
+        <h2>Recent transactions</h2>
+        <input id="search" class="search" type="search"
+               placeholder="Search description or category&hellip;"
+               aria-label="Search transactions" />
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Description</th>
+              <th>Category</th>
+              <th class="num">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="txn-rows"></tbody>
+        </table>
+      </div>
+      <p id="txn-empty" class="empty" hidden>No transactions match your search.</p>
+    </section>
+
+    <footer class="footer">
+      <p>Data stays on your machine. Demo mode generates synthetic transactions from a fixed seed.</p>
+    </footer>
+  </div>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

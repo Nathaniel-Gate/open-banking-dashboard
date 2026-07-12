@@ -1,0 +1,26 @@
+{
+  "_comment": "Merge these hooks into ~/.claude/settings.json (global) or .claude/settings.json (per project). Replace ABSOLUTE_PATH with the real path printed by install.sh. Matchers are omitted so the hook runs for every occurrence of each event.",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "ABSOLUTE_PATH/mac-voice-os/hooks/router.sh" }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "ABSOLUTE_PATH/mac-voice-os/hooks/router.sh" }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          { "type": "command", "command": "ABSOLUTE_PATH/mac-voice-os/hooks/router.sh" }
+        ]
+      }
+    ]
+  }
+}

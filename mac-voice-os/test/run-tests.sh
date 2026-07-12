@@ -83,6 +83,36 @@ check "missing transcript fallback"      "Task complete."
 run ''
 check "empty input fallback"             "Task complete."
 
+# 8. Phone push (ntfy): stub `curl` so we can capture what WOULD be sent.
+CURLCAP="$WORK/curl.args"
+mkdir -p "$WORK/stubbin"
+cat >"$WORK/stubbin/curl" <<EOF
+#!/usr/bin/env bash
+printf '%s\n' "\$*" >>"$CURLCAP"
+EOF
+chmod +x "$WORK/stubbin/curl"
+
+: >"$CURLCAP"
+PATH="$WORK/stubbin:$PATH" NTFY_TOPIC="test-topic-123" NTFY_SERVER="https://ntfy.example" \
+  run '{"hook_event_name":"Notification","message":"Deploy needs approval"}'
+# push is backgrounded; wait briefly for the capture file to appear
+for _ in 1 2 3 4 5 6 7 8 9 10; do [ -s "$CURLCAP" ] && break; sleep 0.1; done
+if grep -q 'test-topic-123' "$CURLCAP" && grep -q 'Deploy needs approval' "$CURLCAP" && grep -q 'ntfy.example' "$CURLCAP"; then
+  printf '  \033[32mPASS\033[0m ntfy push sent with topic + message\n'; pass=$((pass+1))
+else
+  printf '  \033[31mFAIL\033[0m ntfy push not sent correctly\n    got: %s\n' "$(cat "$CURLCAP")"; fail=$((fail+1))
+fi
+
+# 9. No NTFY_TOPIC set -> no push attempted (curl never called).
+: >"$CURLCAP"
+PATH="$WORK/stubbin:$PATH" NTFY_TOPIC="" run '{"hook_event_name":"Stop","transcript_path":"'"$TRANSCRIPT_STR"'"}'
+sleep 0.3
+if [ -s "$CURLCAP" ]; then
+  printf '  \033[31mFAIL\033[0m push sent even though NTFY_TOPIC was empty\n'; fail=$((fail+1))
+else
+  printf '  \033[32mPASS\033[0m no push when NTFY_TOPIC unset\n'; pass=$((pass+1))
+fi
+
 echo "------------------"
 printf 'passed: %d  failed: %d\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

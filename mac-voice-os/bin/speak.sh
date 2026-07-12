@@ -60,7 +60,8 @@ printf '%s\t%s\t%s\t%s\t%s\n' \
   "$category" "${voice:-default}" "$engine" "$text" >>"$VOICE_LOG" 2>/dev/null || true
 
 [ -z "$text" ] && exit 0
-[ "$engine" = "none" ] && exit 0
+# NB: we do NOT early-exit when engine=none — the phone push (ntfy) should still
+# fire even with no local audio (e.g. push-only setups, or testing).
 
 play_chime() {
   [ "$VOICE_CHIME" = "1" ] || return 0
@@ -86,7 +87,28 @@ do_speak() {
   esac
 }
 
-# Fire audio in the background; the hook that called us returns immediately.
-( play_chime; do_speak ) >/dev/null 2>&1 &
+# Send a push to your phone via ntfy (a free push-notification service with an
+# iOS/Android app). Only fires if you set NTFY_TOPIC. Different title, tag and
+# priority per category so you can tell "done" from "error" from "needs you"
+# from the lock screen.
+send_ntfy() {
+  [ -n "$NTFY_TOPIC" ] || return 0
+  command -v curl >/dev/null 2>&1 || return 0
+  local title tags prio
+  case "$category" in
+    error) title="⚠️ Claude — error";    tags="warning";        prio="high" ;;
+    input) title="❓ Claude needs you";   tags="question";       prio="high" ;;
+    *)     title="✅ Claude — done";      tags="white_check_mark"; prio="default" ;;
+  esac
+  curl -fsS --max-time 8 \
+    -H "Title: $title" \
+    -H "Tags: $tags" \
+    -H "Priority: $prio" \
+    -d "$text" \
+    "${NTFY_SERVER:-https://ntfy.sh}/$NTFY_TOPIC" >/dev/null 2>&1
+}
+
+# Fire audio + phone push in the background; the hook returns immediately.
+( send_ntfy; play_chime; do_speak ) >/dev/null 2>&1 &
 
 exit 0

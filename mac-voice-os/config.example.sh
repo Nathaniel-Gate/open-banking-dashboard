@@ -34,5 +34,14 @@ VOICE_DETECT_ERRORS="${VOICE_DETECT_ERRORS:-0}"
 #   KOKORO_CMD="python3 $HOME/.mac-voice-os/kokoro_say.py"
 KOKORO_CMD="${KOKORO_CMD:-}"
 
+# --- Phone push (ntfy) -----------------------------------------------------
+# ntfy = a free push-notification service with an iOS/Android app.
+# 1. Install the "ntfy" app on your phone.
+# 2. Subscribe it to a PRIVATE, hard-to-guess topic (channel) name.
+# 3. Put that same name here. Leave blank to disable phone push.
+# Anyone who knows the topic name can send you notes, so make it random.
+NTFY_TOPIC="${NTFY_TOPIC:-}"                       # e.g. "mac-voice-7f3q9x2"
+NTFY_SERVER="${NTFY_SERVER:-https://ntfy.sh}"     # or your self-hosted server
+
 # --- Logging ---------------------------------------------------------------
 VOICE_LOG="${VOICE_LOG:-$HOME/.mac-voice-os/voice.log}"

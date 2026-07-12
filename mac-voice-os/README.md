@@ -82,6 +82,20 @@ speak a summary when it finishes.
 
 ---
 
+## Phone push (get notified anywhere)
+
+Completions can ping your phone via **ntfy** (a free push service with an
+iOS/Android app). No VPN, no server to run.
+
+1. Install the **ntfy** app on your phone.
+2. In the app, subscribe to a private, random topic (channel) name, e.g.
+   `mac-voice-7f3q9x2`. Anyone who knows the name can message you, so keep it secret.
+3. Put that same name in `~/.mac-voice-os/config.sh` as `NTFY_TOPIC`.
+
+Now every finish/error/needs-you also lands on your phone, tagged ✅/⚠️/❓.
+Leave `NTFY_TOPIC` blank to keep it desk-only. (This is notifications only —
+replying by voice from the phone uses Tailscale + a terminal app; see Roadmap.)
+
 ## Configure
 
 Edit `~/.mac-voice-os/config.sh` (created by the installer). Highlights:
